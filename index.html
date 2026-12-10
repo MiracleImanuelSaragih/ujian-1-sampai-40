@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ujian 1–40</title>
+<meta name="description" content="Latihan menghafal 40 soal: kartu hafalan, isian, inisial huruf, dan lengkapi kata, dengan input suara.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="login">
+  <div class="scene" id="scene">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#17233f"/><stop offset=".45" stop-color="#7a5c7e"/>
+          <stop offset=".75" stop-color="#e9a36b"/><stop offset="1" stop-color="#f6d9a0"/>
+        </linearGradient>
+        <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f6d9a0" stop-opacity="0"/><stop offset="1" stop-color="#f6d9a0" stop-opacity=".55"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="800" fill="url(#sky)"/>
+      <circle cx="820" cy="470" r="70" fill="#fff1c9" opacity=".92"/>
+      <polygon points="0,560 150,430 260,520 420,360 560,500 700,410 860,540 1010,400 1200,520 1200,800 0,800" fill="#6b5a7a" opacity=".8"/>
+      <polygon points="0,640 180,520 300,600 480,450 640,590 800,500 960,620 1100,540 1200,610 1200,800 0,800" fill="#3f4b6b"/>
+      <polygon points="420,360 395,395 420,388 440,402 455,385" fill="#f4f1ee" opacity=".85" transform="translate(60,90)"/>
+      <rect y="560" width="1200" height="240" fill="url(#mist)"/>
+      <polygon points="0,700 200,620 380,690 560,610 760,700 940,630 1200,720 1200,800 0,800" fill="#25314d"/>
+      <polygon points="0,760 140,700 300,750 520,690 700,760 900,710 1200,770 1200,800 0,800" fill="#141c30"/>
+    </svg>
+  </div>
+  <form id="lf" autocomplete="off">
+    <h1>Ujian 1–40</h1>
+    <p>Masuk untuk mulai menghafal.</p>
+    <label>ID<input id="uid" autocapitalize="none" required></label>
+    <label>Password<input id="upw" type="password" required></label>
+    <button type="submit">Masuk</button>
+    <div id="lerr" role="alert"></div>
+  </form>
+</section>
+
+<div id="appwrap" hidden>
+  <header>
+    <h2>Ujian 1–40</h2>
+    <button class="ghost" data-act="logout">Keluar</button>
+  </header>
+  <nav id="tabs"></nav>
+  <main id="app"></main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
