@@ -27,7 +27,7 @@ async function enter() {
 $('#lf').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = $('#lf button'); btn.disabled = true; $('#lerr').textContent = '';
-  const { error } = await sb.auth.signInWithPassword({ email: $('#uid').value.trim().toLowerCase() + '@ujian140.app', password: $('#upw').value });
+  const { error } = await sb.auth.signInWithPassword({ email: $('#uid').value.trim().toLowerCase() + '@miracleimanuelsaragih.github.io', password: $('#upw').value });
   btn.disabled = false;
   if (error) $('#lerr').textContent = 'ID atau password salah. Coba lagi.'; else enter();
 });
