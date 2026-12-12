@@ -126,7 +126,7 @@ function card() {
     const body = q.a.map(a => `<p class="cloze">${a.split(/\s+/).map(t => (words(t).length && r() < st.lvl / 100)
       ? `<input data-k="${esc(t)}" style="width:${Math.max(4, t.length + 1)}ch" autocomplete="off" autocapitalize="none">` : esc(t)).join(' ')}</p>`).join('');
     return `<section class="panel">${qhead(q)}
-      <label class="chk">Jumlah kata yang dikosongkan: <b id="lv">${st.lvl}%</b><input type="range" id="lvl" min="10" max="100" step="10" value="${st.lvl}"></label>
+      <label class="chk">Jumlah kata yang dikosongkan: <b id="lv">${st.lvl}%</b><input type="range" id="lvl" min="0" max="100" step="10" value="${st.lvl}"></label>
       ${body}<div class="row"><button class="primary" data-act="checkc">Periksa</button><button class="ghost" data-act="reseed">Acak ulang kata</button></div><div id="res"></div></section>`;
   }
   const ini = st.mode === 'inisial';
@@ -179,7 +179,7 @@ document.addEventListener('click', e => {
   else if (a === 'checkc') {
     const ins = [...document.querySelectorAll('.cloze input')]; let okAll = true;
     ins.forEach(i => { const ok = norm(i.value) === norm(i.dataset.k); i.className = ok ? 'g' : 'b'; if (!ok) { okAll = false; i.title = i.dataset.k; i.placeholder = i.dataset.k; } });
-    if (!ins.length) return;
+    if (!ins.length) { $('#res').innerHTML = '<p class="hint">Tidak ada kata yang dikosongkan. Geser slider ke atas 0% untuk mulai berlatih.</p>'; return; }
     record(q.no, okAll);
     $('#res').innerHTML = `<p class="verdict ${okAll ? 'good' : 'bad'}">${okAll ? 'Semua kata benar.' : 'Ada yang kurang tepat. Jawaban benar muncul di kotak yang merah.'}</p>`;
   }
