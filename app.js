@@ -70,43 +70,6 @@ const initials = a => a.split(/\s+/).map(t => {
   return m[1] + m[2] + rest + m[4];
 }).join(' ');
 
-/* ---------- ayat terkait ---------- */
-const BK = { Why: 'Wahyu', Yeh: 'Yehezkiel', Mat: 'Matius', Luk: 'Lukas', Kor: 'Korintus', Yos: 'Yosua' };
-function refs(q) {
-  const seen = new Set(), out = [];
-  [q.q, ...q.a].forEach(text => {
-    const re = /\b((?:[12] )?(?:Why|Yeh|Mat|Luk|Kor|Yos))\s+(\d+)(?::(\d+)(?:[-–](\d+))?|[-–](\d+))?/g; let m;
-    while ((m = re.exec(text))) {
-      const parts = m[1].split(' '), b = (parts.length > 1 ? parts[0] + ' ' : '') + BK[parts[parts.length - 1]];
-      const add = (c, v1, v2) => { const k = b + '|' + c + '|' + (v1 || '') + '|' + (v2 || ''); if (!seen.has(k)) { seen.add(k); out.push({ b, c, v1, v2 }); } };
-      const ch = +m[2], hasV = m[3] !== undefined;
-      if (hasV) add(ch, +m[3], m[4] ? +m[4] : +m[3]);
-      else if (m[5]) { for (let c = ch; c <= +m[5]; c++) add(c); }
-      else add(ch);
-      const cont = /^\s*,\s*(\d+)(?::(\d+)(?:[-–](\d+))?|[-–](\d+))?(?!\d|\s*[A-Za-z])/;
-      let rest = text.slice(re.lastIndex), c;
-      while ((c = cont.exec(rest))) {
-        if (hasV && c[2] === undefined && c[4] === undefined) add(ch, +c[1], +c[1]);
-        else if (hasV && c[4]) add(ch, +c[1], +c[4]);
-        else if (c[2]) add(+c[1], +c[2], c[3] ? +c[3] : +c[2]);
-        else if (c[4]) { for (let x = +c[1]; x <= +c[4]; x++) add(x); }
-        else add(+c[1]);
-        re.lastIndex += c[0].length; rest = text.slice(re.lastIndex);
-      }
-    }
-  });
-  return out;
-}
-const refLabel = r => r.b + ' ' + r.c + (r.v1 ? ':' + r.v1 + (r.v2 !== r.v1 ? '-' + r.v2 : '') : '');
-function ayatPanel(q) {
-  const rs = refs(q);
-  if (!rs.length) return '';
-  const url = r => 'https://alkitab.sabda.org/passage.php?passage=' + encodeURIComponent(refLabel(r)).replace(/%20/g, '+');
-  return `<section class="ayat"><h4>Ayat terkait</h4>
-    <div class="chips">${rs.map(r => `<a class="chip" href="${esc(url(r))}" target="_blank" rel="noopener noreferrer">${esc(refLabel(r))}</a>`).join('')}</div>
-    <p class="hint">Ketuk untuk membuka ayat (Terjemahan Baru) di alkitab.sabda.org. Teks TB © Lembaga Alkitab Indonesia.</p></section>`;
-}
-
 /* ---------- navigasi soal ---------- */
 const cur = () => S.find(x => x.no == st.no) || S[0];
 const lst = () => S.filter(x => !st.only || !hafal(x.no) || x.no == st.no);
@@ -116,8 +79,36 @@ function go(d) {
 }
 function rnd(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
+/* ---------- speaker (baca soal) ---------- */
+(function () { const css = document.createElement('style'); css.textContent = '.spk{margin:4px 0 12px}.spk.live{outline:2px solid currentColor}'; document.head.appendChild(css); })();
+const TTS = 'speechSynthesis' in window ? window.speechSynthesis : null;
+let voiceID = null;
+function pickVoice() {
+  if (!TTS) return;
+  const v = TTS.getVoices();
+  voiceID = v.find(x => x.lang === 'id-ID') || v.find(x => x.lang && x.lang.toLowerCase().startsWith('id')) || null;
+}
+if (TTS) { pickVoice(); TTS.onvoiceschanged = pickVoice; }
+function stopSpeak() {
+  if (!TTS) return;
+  TTS.cancel();
+  document.querySelectorAll('.spk.live').forEach(b => { b.classList.remove('live'); b.textContent = '🔊 Bacakan soal'; });
+}
+function speak(text, btn) {
+  if (!TTS) return;
+  if (btn.classList.contains('live')) { stopSpeak(); return; }
+  stopSpeak();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'id-ID'; u.rate = 0.95;
+  if (voiceID) u.voice = voiceID;
+  u.onend = u.onerror = () => { btn.classList.remove('live'); btn.textContent = '🔊 Bacakan soal'; };
+  btn.classList.add('live'); btn.textContent = '⏹ Berhenti';
+  TTS.speak(u);
+}
+
 /* ---------- tampilan ---------- */
 function render() {
+  stopSpeak();
   $('#tabs').innerHTML = MODES.map(m => `<button class="${st.mode === m[0] ? 'on' : ''}" data-act="mode" data-v="${m[0]}">${m[1]}</button>`).join('');
   if (!S.length) { $('#app').innerHTML = '<p class="empty">Belum ada soal. Isi file soal.js terlebih dahulu.</p>'; return; }
   $('#app').innerHTML = st.mode === 'home' ? home() : bar() + card();
@@ -146,7 +137,8 @@ function bar() {
     <button class="ghost" data-act="random">Acak</button>
     <label class="chk"><input type="checkbox" data-act="only" ${st.only ? 'checked' : ''}> Hanya yang belum hafal</label></div>`;
 }
-const qhead = q => `<p class="no">Soal ${q.no}${hafal(q.no) ? ' · hafal' : ''}</p><p class="q">${esc(q.q)}</p>`;
+const spk = TTS ? '<button type="button" class="ghost spk" data-act="speak" aria-label="Bacakan soal">🔊 Bacakan soal</button>' : '';
+const qhead = q => `<p class="no">Soal ${q.no}${hafal(q.no) ? ' · hafal' : ''}</p><p class="q">${esc(q.q)}</p>${spk}`;
 const mic = SR => SR ? '<button type="button" class="mic" data-act="mic" aria-label="Jawab dengan suara">Bicara</button>' : '';
 const SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -164,7 +156,7 @@ function card() {
       ? `<input data-k="${esc(t)}" style="width:${Math.max(4, t.length + 1)}ch" autocomplete="off" autocapitalize="none">` : esc(t)).join(' ')}</p>`).join('');
     return `<section class="panel">${qhead(q)}
       <label class="chk">Jumlah kata yang dikosongkan: <b id="lv">${st.lvl}%</b><input type="range" id="lvl" min="0" max="100" step="10" value="${st.lvl}"></label>
-      ${body}<div class="row"><button class="primary" data-act="checkc">Periksa</button><button class="ghost" data-act="reseed">Acak ulang kata</button></div><div id="res"></div>${ayatPanel(q)}</section>`;
+      ${body}<div class="row"><button class="primary" data-act="checkc">Periksa</button><button class="ghost" data-act="reseed">Acak ulang kata</button></div><div id="res"></div></section>`;
   }
   const ini = st.mode === 'inisial';
   const boxes = q.a.map((a, i) => `${q.a.length > 1 ? `<p class="sub">Cabang ${i + 1}</p>` : ''}
@@ -205,6 +197,7 @@ document.addEventListener('click', e => {
   else if (a === 'flip') { st.flip = true; render(); }
   else if (a === 'rate') { record(q.no, t.dataset.v === '1'); go(1); }
   else if (a === 'mic') toggleMic(t);
+  else if (a === 'speak') speak(q.q, t);
   else if (a === 'reseed') { st.seed = Math.random() * 1e9 | 0; render(); }
   else if (a === 'show') {
     $('#res').innerHTML = q.a.map(x => `<div class="result key"><p>${esc(x)}</p></div>`).join('');
