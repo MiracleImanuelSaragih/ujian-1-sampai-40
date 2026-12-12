@@ -71,3 +71,25 @@ textarea{flex:1;padding:11px 12px;border-radius:8px;border:1px solid var(--line)
 .cloze input{padding:2px 6px;border:0;border-bottom:2px solid var(--pine);background:var(--mist);border-radius:4px 4px 0 0;text-align:center}
 .cloze input.g{border-color:var(--good)}.cloze input.b{border-color:var(--bad);text-decoration:none}
 @media (prefers-reduced-motion:no-preference){.meter i{transition:width .4s}}
+
+/* baca semua */
+.srch{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.srch input[type=search]{flex:1 1 220px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--mist)}
+.item{background:var(--snow);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:12px}
+.item .q{font-size:1.2rem;margin-bottom:10px}
+.item .key{margin:8px 0 0}
+.al{margin:6px 0}
+.al b{color:var(--pine);margin-right:4px}
+details summary{cursor:pointer;color:var(--pine2);font-weight:600}
+
+.ayat{margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.ayat h4{margin:0 0 8px;font:600 1.05rem var(--serif)}
+details.ref{border:1px solid var(--line);border-radius:8px;margin:6px 0;background:var(--mist)}
+details.ref summary{cursor:pointer;padding:9px 12px;font-weight:600;color:var(--pine2)}
+details.ref .rb{padding:2px 14px 10px}
+.vs{margin:6px 0}.vs b{color:var(--pine);margin-right:6px}
+.rb a{color:var(--pine2)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+a.chip{display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid var(--pine);color:var(--pine2);text-decoration:none;font-weight:600;font-size:.95rem}
+a.chip:hover{background:var(--pine);color:#fff}

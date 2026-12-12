@@ -70,6 +70,43 @@ const initials = a => a.split(/\s+/).map(t => {
   return m[1] + m[2] + rest + m[4];
 }).join(' ');
 
+/* ---------- ayat terkait ---------- */
+const BK = { Why: 'Wahyu', Yeh: 'Yehezkiel', Mat: 'Matius', Luk: 'Lukas', Kor: 'Korintus', Yos: 'Yosua' };
+function refs(q) {
+  const seen = new Set(), out = [];
+  [q.q, ...q.a].forEach(text => {
+    const re = /\b((?:[12] )?(?:Why|Yeh|Mat|Luk|Kor|Yos))\s+(\d+)(?::(\d+)(?:[-–](\d+))?|[-–](\d+))?/g; let m;
+    while ((m = re.exec(text))) {
+      const parts = m[1].split(' '), b = (parts.length > 1 ? parts[0] + ' ' : '') + BK[parts[parts.length - 1]];
+      const add = (c, v1, v2) => { const k = b + '|' + c + '|' + (v1 || '') + '|' + (v2 || ''); if (!seen.has(k)) { seen.add(k); out.push({ b, c, v1, v2 }); } };
+      const ch = +m[2], hasV = m[3] !== undefined;
+      if (hasV) add(ch, +m[3], m[4] ? +m[4] : +m[3]);
+      else if (m[5]) { for (let c = ch; c <= +m[5]; c++) add(c); }
+      else add(ch);
+      const cont = /^\s*,\s*(\d+)(?::(\d+)(?:[-–](\d+))?|[-–](\d+))?(?!\d|\s*[A-Za-z])/;
+      let rest = text.slice(re.lastIndex), c;
+      while ((c = cont.exec(rest))) {
+        if (hasV && c[2] === undefined && c[4] === undefined) add(ch, +c[1], +c[1]);
+        else if (hasV && c[4]) add(ch, +c[1], +c[4]);
+        else if (c[2]) add(+c[1], +c[2], c[3] ? +c[3] : +c[2]);
+        else if (c[4]) { for (let x = +c[1]; x <= +c[4]; x++) add(x); }
+        else add(+c[1]);
+        re.lastIndex += c[0].length; rest = text.slice(re.lastIndex);
+      }
+    }
+  });
+  return out;
+}
+const refLabel = r => r.b + ' ' + r.c + (r.v1 ? ':' + r.v1 + (r.v2 !== r.v1 ? '-' + r.v2 : '') : '');
+function ayatPanel(q) {
+  const rs = refs(q);
+  if (!rs.length) return '';
+  const url = r => 'https://alkitab.sabda.org/passage.php?passage=' + encodeURIComponent(refLabel(r)).replace(/%20/g, '+');
+  return `<section class="ayat"><h4>Ayat terkait</h4>
+    <div class="chips">${rs.map(r => `<a class="chip" href="${esc(url(r))}" target="_blank" rel="noopener noreferrer">${esc(refLabel(r))}</a>`).join('')}</div>
+    <p class="hint">Ketuk untuk membuka ayat (Terjemahan Baru) di alkitab.sabda.org. Teks TB © Lembaga Alkitab Indonesia.</p></section>`;
+}
+
 /* ---------- navigasi soal ---------- */
 const cur = () => S.find(x => x.no == st.no) || S[0];
 const lst = () => S.filter(x => !st.only || !hafal(x.no) || x.no == st.no);
@@ -127,7 +164,7 @@ function card() {
       ? `<input data-k="${esc(t)}" style="width:${Math.max(4, t.length + 1)}ch" autocomplete="off" autocapitalize="none">` : esc(t)).join(' ')}</p>`).join('');
     return `<section class="panel">${qhead(q)}
       <label class="chk">Jumlah kata yang dikosongkan: <b id="lv">${st.lvl}%</b><input type="range" id="lvl" min="0" max="100" step="10" value="${st.lvl}"></label>
-      ${body}<div class="row"><button class="primary" data-act="checkc">Periksa</button><button class="ghost" data-act="reseed">Acak ulang kata</button></div><div id="res"></div></section>`;
+      ${body}<div class="row"><button class="primary" data-act="checkc">Periksa</button><button class="ghost" data-act="reseed">Acak ulang kata</button></div><div id="res"></div>${ayatPanel(q)}</section>`;
   }
   const ini = st.mode === 'inisial';
   const boxes = q.a.map((a, i) => `${q.a.length > 1 ? `<p class="sub">Cabang ${i + 1}</p>` : ''}
